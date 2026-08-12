@@ -1,0 +1,36 @@
+{
+    "logistic_regression": {
+        "accuracy": 0.8055,
+        "precision": 0.6572,
+        "recall": 0.5588,
+        "f1_score": 0.604,
+        "roc_auc": 0.8419,
+        "confusion_matrix": [
+            [
+                926,
+                109
+            ],
+            [
+                165,
+                209
+            ]
+        ]
+    },
+    "random_forest": {
+        "accuracy": 0.7779,
+        "precision": 0.6034,
+        "recall": 0.4759,
+        "f1_score": 0.5321,
+        "roc_auc": 0.8162,
+        "confusion_matrix": [
+            [
+                918,
+                117
+            ],
+            [
+                196,
+                178
+            ]
+        ]
+    }
+}

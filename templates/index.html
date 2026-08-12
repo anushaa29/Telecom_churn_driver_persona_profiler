@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telecom Churn Intelligence & Persona Profiler</title>
+    
+    <!-- Link External CSS Design System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Header Banner -->
+    <header class="app-header">
+        <div class="header-container">
+            <div>
+                <div class="brand-title">
+                    Telecom Churn Intelligence
+                    <span class="brand-badge">ML Profiler v2.0</span>
+                </div>
+                <div class="brand-subtitle">Customer risk scoring, model-derived drivers, customer personas and retention intelligence.</div>
+            </div>
+            <div class="header-status"><span class="header-status-dot"></span> Model Online</div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <div class="nav-container">
+        <nav class="nav-tabs">
+            <button type="button" class="nav-tab {% if not active_tab or active_tab == 'profiler' %}active{% endif %}" data-tab="profiler">Customer Profiler</button>
+            <button type="button" class="nav-tab {% if active_tab == 'batch' %}active{% endif %}" data-tab="batch">Bulk Intelligence</button>
+            <button type="button" class="nav-tab {% if active_tab == 'analytics' %}active{% endif %}" data-tab="analytics">Model Analytics</button>
+            <button type="button" class="nav-tab {% if active_tab == 'about' %}active{% endif %}" data-tab="about">About Project</button>
+        </nav>
+    </div>
+
+    <main class="main-container">
+
+        <!-- ==================================================== -->
+        <!-- TAB 1: CUSTOMER PROFILER -->
+        <!-- ==================================================== -->
+        <section id="tab-profiler" class="tab-content {% if not active_tab or active_tab == 'profiler' %}active{% endif %}">
+
+            <div class="profiler-intro">
+                <div>
+                    <div class="section-kicker">Individual Customer Analysis</div>
+                    <h1>Customer Risk Profiler</h1>
+                    <p>Enter a customer's telecom profile to predict churn, explain the strongest model signals, and choose a retention action.</p>
+                </div>
+                <div class="intro-note">19 input features · Logistic Regression pipeline</div>
+            </div>
+
+            <!-- Presets Bar -->
+            <div class="presets-bar">
+                <span class="presets-label">Sample Presets:</span>
+                <button type="button" class="btn-preset btn-preset-danger" data-preset="high_risk">High-Risk Customer</button>
+                <button type="button" class="btn-preset btn-preset-success" data-preset="low_risk">Low-Risk Customer</button>
+                <button type="button" class="btn-preset btn-preset-warning" data-preset="high_value_at_risk">High-Value At-Risk</button>
+                <button type="button" class="btn-preset btn-clear" data-preset="clear">Clear Form</button>
+            </div>
+
+            <!-- Error Display Alert -->
+            {% if error %}
+            <div class="error-alert">
+                <strong>Validation Alert:</strong> {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Prediction Form -->
+            <form id="predictForm" action="/predict" method="POST">
+
+                <div class="form-groups-grid">
+
+                    <!-- Group 1: Customer Account Basics -->
+                    <div class="form-card">
+                        <div class="form-card-title">1. Account & Demographics</div>
+                        <div class="input-grid">
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select name="gender" required>
+                                    <option value="">Select</option>
+                                    <option value="Male" {% if form_data and form_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                                    <option value="Female" {% if form_data and form_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Senior Citizen</label>
+                                <select name="SeniorCitizen" required>
+                                    <option value="">Select</option>
+                                    <option value="0" {% if form_data and (form_data.SeniorCitizen|string) == '0' %}selected{% endif %}>No</option>
+                                    <option value="1" {% if form_data and (form_data.SeniorCitizen|string) == '1' %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Partner</label>
+                                <select name="Partner" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.Partner == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.Partner == 'No' %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Dependents</label>
+                                <select name="Dependents" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.Dependents == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.Dependents == 'No' %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group input-field-full">
+                                <label>Account Tenure (Months)</label>
+                                <input type="number" name="tenure" min="0" placeholder="e.g. 12" value="{{ form_data.tenure if form_data and form_data.tenure is not none else '' }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 2: Subscribed Services -->
+                    <div class="form-card">
+                        <div class="form-card-title">2. Telecommunication Services</div>
+                        <div class="input-grid">
+                            <div class="form-group">
+                                <label>Phone Service</label>
+                                <select name="PhoneService" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.PhoneService == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.PhoneService == 'No' %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Multiple Lines</label>
+                                <select name="MultipleLines" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.MultipleLines == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.MultipleLines == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No phone service" {% if form_data and form_data.MultipleLines == 'No phone service' %}selected{% endif %}>No phone service</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group input-field-full">
+                                <label>Internet Service</label>
+                                <select name="InternetService" required>
+                                    <option value="">Select</option>
+                                    <option value="DSL" {% if form_data and form_data.InternetService == 'DSL' %}selected{% endif %}>DSL</option>
+                                    <option value="Fiber optic" {% if form_data and form_data.InternetService == 'Fiber optic' %}selected{% endif %}>Fiber optic</option>
+                                    <option value="No" {% if form_data and form_data.InternetService == 'No' %}selected{% endif %}>No Internet</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Online Security</label>
+                                <select name="OnlineSecurity" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.OnlineSecurity == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.OnlineSecurity == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No internet service" {% if form_data and form_data.OnlineSecurity == 'No internet service' %}selected{% endif %}>No internet</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Online Backup</label>
+                                <select name="OnlineBackup" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.OnlineBackup == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.OnlineBackup == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No internet service" {% if form_data and form_data.OnlineBackup == 'No internet service' %}selected{% endif %}>No internet</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Device Protection</label>
+                                <select name="DeviceProtection" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.DeviceProtection == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.DeviceProtection == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No internet service" {% if form_data and form_data.DeviceProtection == 'No internet service' %}selected{% endif %}>No internet</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tech Support</label>
+                                <select name="TechSupport" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.TechSupport == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.TechSupport == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No internet service" {% if form_data and form_data.TechSupport == 'No internet service' %}selected{% endif %}>No internet</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Streaming TV</label>
+                                <select name="StreamingTV" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.StreamingTV == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.StreamingTV == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No internet service" {% if form_data and form_data.StreamingTV == 'No internet service' %}selected{% endif %}>No internet</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Streaming Movies</label>
+                                <select name="StreamingMovies" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.StreamingMovies == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.StreamingMovies == 'No' %}selected{% endif %}>No</option>
+                                    <option value="No internet service" {% if form_data and form_data.StreamingMovies == 'No internet service' %}selected{% endif %}>No internet</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 3: Contract & Billing Details -->
+                    <div class="form-card">
+                        <div class="form-card-title">3. Contract & Billing Details</div>
+                        <div class="input-grid">
+                            <div class="form-group input-field-full">
+                                <label>Contract Type</label>
+                                <select name="Contract" required>
+                                    <option value="">Select</option>
+                                    <option value="Month-to-month" {% if form_data and form_data.Contract == 'Month-to-month' %}selected{% endif %}>Month-to-month</option>
+                                    <option value="One year" {% if form_data and form_data.Contract == 'One year' %}selected{% endif %}>One year</option>
+                                    <option value="Two year" {% if form_data and form_data.Contract == 'Two year' %}selected{% endif %}>Two year</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group input-field-full">
+                                <label>Payment Method</label>
+                                <select name="PaymentMethod" required>
+                                    <option value="">Select</option>
+                                    <option value="Electronic check" {% if form_data and form_data.PaymentMethod == 'Electronic check' %}selected{% endif %}>Electronic check</option>
+                                    <option value="Mailed check" {% if form_data and form_data.PaymentMethod == 'Mailed check' %}selected{% endif %}>Mailed check</option>
+                                    <option value="Bank transfer (automatic)" {% if form_data and form_data.PaymentMethod == 'Bank transfer (automatic)' %}selected{% endif %}>Bank transfer (automatic)</option>
+                                    <option value="Credit card (automatic)" {% if form_data and form_data.PaymentMethod == 'Credit card (automatic)' %}selected{% endif %}>Credit card (automatic)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Paperless Billing</label>
+                                <select name="PaperlessBilling" required>
+                                    <option value="">Select</option>
+                                    <option value="Yes" {% if form_data and form_data.PaperlessBilling == 'Yes' %}selected{% endif %}>Yes</option>
+                                    <option value="No" {% if form_data and form_data.PaperlessBilling == 'No' %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Monthly Charges ($)</label>
+                                <input type="number" name="MonthlyCharges" step="0.01" min="0" placeholder="e.g. 70.50" value="{{ form_data.MonthlyCharges if form_data and form_data.MonthlyCharges is not none else '' }}" required>
+                            </div>
+
+                            <div class="form-group input-field-full">
+                                <label>Total Lifetime Charges ($)</label>
+                                <input type="number" name="TotalCharges" step="0.01" min="0" placeholder="e.g. 850.50" value="{{ form_data.TotalCharges if form_data and form_data.TotalCharges is not none else '' }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="submit-container">
+                    <button type="submit" id="submitBtn" class="btn-submit">Predict Churn Risk & Drivers</button>
+                </div>
+
+            </form>
+
+            <!-- Results Dashboard Area -->
+            {% if prediction %}
+            <div id="resultsDashboard" class="results-dashboard">
+
+                <!-- 1. Executive Summary Header -->
+                <div class="results-header-card">
+                    <div class="section-title">Executive Churn Risk Assessment</div>
+
+                    <div class="metrics-summary-grid">
+                        <!-- Churn Probability Stat -->
+                        <div class="metric-stat-box">
+                            <div class="stat-label">Predicted Churn Probability</div>
+                            <div class="stat-value-lg" style="color: {% if risk_level == 'High Risk' %}#ef4444{% elif risk_level == 'Medium Risk' %}#f59e0b{% else %}#10b981{% endif %};">
+                                {{ probability }}%
+                            </div>
+                            <div class="risk-meter-container">
+                                <div class="risk-meter-fill" style="width: {{ probability }}%; background: {% if risk_level == 'High Risk' %}#ef4444{% elif risk_level == 'Medium Risk' %}#f59e0b{% else %}#10b981{% endif %};"></div>
+                            </div>
+                        </div>
+
+                        <!-- Risk Tier Badge -->
+                        <div class="metric-stat-box">
+                            <div class="stat-label">Assigned Risk Band</div>
+                            <div style="margin-top: 10px;">
+                                <span class="risk-badge {% if risk_level == 'High Risk' %}risk-badge-high{% elif risk_level == 'Medium Risk' %}risk-badge-medium{% else %}risk-badge-low{% endif %}">
+                                    {{ risk_level }}
+                                </span>
+                            </div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 8px;">
+                                Baseline Thresholding Tier
+                            </div>
+                        </div>
+
+                        <!-- Model Outcome -->
+                        <div class="metric-stat-box">
+                            <div class="stat-label">Model Status Outcome</div>
+                            <div style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-top: 10px;">
+                                {{ prediction }}
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">
+                                Primary Pipeline Logistic Regression
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Customer Persona Highlight Card -->
+                {% if profile and profile.persona %}
+                <div class="persona-highlight-card">
+                    <span class="persona-title-badge">Assigned Customer Segment</span>
+                    <div class="persona-name">{{ profile.persona.name }}</div>
+                    <div class="persona-description">{{ profile.persona.description }}</div>
+                    <div class="persona-meta-box">
+                        <strong>Rule Match Trigger:</strong> {{ profile.persona.why_matched }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- 3. Model Churn Drivers Grid -->
+                {% if profile %}
+                <div class="drivers-grid">
+                    <!-- Higher Risk Signals Card -->
+                    <div class="driver-card driver-card-high">
+                        <div class="section-title" style="color: var(--risk-high);">Higher Churn-Risk Signals</div>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+                            Model-derived statistical factors contributing positively toward churn risk.
+                        </p>
+                        {% for driver in profile.higher_risk_drivers %}
+                        <div class="driver-item">
+                            <div class="driver-header">
+                                <span>{{ driver.label }}</span>
+                                <span style="color: var(--risk-high);">+{{ driver.strength }}</span>
+                            </div>
+                            <div class="driver-explanation">{{ driver.explanation }}</div>
+                            <div class="driver-bar-bg">
+                                <div class="driver-bar-fill-high" style="width: {{ driver.strength * 100 }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Lower Risk Signals Card -->
+                    <div class="driver-card driver-card-low">
+                        <div class="section-title" style="color: var(--risk-low);">Lower-Risk Retention Anchors</div>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+                            Model-derived statistical factors anchoring the subscriber against churn risk.
+                        </p>
+                        {% for signal in profile.lower_risk_signals %}
+                        <div class="driver-item">
+                            <div class="driver-header">
+                                <span>{{ signal.label }}</span>
+                                <span style="color: var(--risk-low);">-{{ signal.strength }}</span>
+                            </div>
+                            <div class="driver-explanation">{{ signal.explanation }}</div>
+                            <div class="driver-bar-bg">
+                                <div class="driver-bar-fill-low" style="width: {{ signal.strength * 100 }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- 4. Targeted Retention Strategy Cards -->
+                {% if profile and profile.recommendations %}
+                <div class="recommendations-card">
+                    <div class="section-title">Recommended Business Retention Actions</div>
+                    <div class="rec-grid">
+                        {% for rec in profile.recommendations %}
+                        <div class="rec-item-box">
+                            <div class="rec-type-badge">{{ rec.type }}</div>
+                            <div class="rec-action-text">{{ rec.action }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- TAB 2: BULK INTELLIGENCE -->
+        <!-- ==================================================== -->
+        <section id="tab-batch" class="tab-content {% if active_tab == 'batch' %}active{% endif %}">
+
+            <div class="section-card">
+                <div class="bulk-hero">
+                    <div class="bulk-copy">
+                        <div class="section-kicker">Portfolio Analysis</div>
+                        <h2>Bulk Intelligence Hub</h2>
+                        <p>Upload multiple customer records, run them through the trained churn pipeline, identify high-risk accounts, and export an enriched retention report.</p>
+                    </div>
+                    <div class="bulk-note"><strong>No retraining.</strong><br>Every row is scored using the same trained <strong>churn_model.pkl</strong> pipeline used by the single-customer profiler.</div>
+                </div>
+
+                <div class="required-columns">
+                    <strong>Required CSV Columns · 19 Features</strong>
+                    <code>gender, SeniorCitizen, Partner, Dependents, tenure, PhoneService, MultipleLines, InternetService, OnlineSecurity, OnlineBackup, DeviceProtection, TechSupport, StreamingTV, StreamingMovies, Contract, PaperlessBilling, PaymentMethod, MonthlyCharges, TotalCharges</code>
+                    <a href="/download-sample-csv">Download 10-Customer Sample CSV · 10 realistic records</a>
+                </div>
+
+                {% if batch_error %}
+                <div class="error-alert">
+                    <strong>Batch Processing Alert:</strong> {{ batch_error }}
+                </div>
+                {% endif %}
+
+                <form id="batchForm" action="/batch-predict" method="POST" enctype="multipart/form-data">
+                    <input type="file" id="csvFileInput" name="csv_file" accept=".csv" style="display: none;" required>
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-title">Drop your customer CSV here</div>
+                        <div class="upload-hint">or click to browse · CSV only · up to 10,000 rows</div>
+                        <div id="fileSelectedName" style="margin-top: 10px; font-weight: 700; color: var(--primary);"></div>
+                    </div>
+                    <div class="submit-container">
+                        <button type="submit" id="batchSubmitBtn" class="btn-submit">Process Customer Data →</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if batch_results %}
+            <div id="batchResultsDashboard" class="results-dashboard">
+                <div class="results-header-card">
+                    <div class="bulk-results-title">
+                        <div class="section-title">Batch Intelligence Summary <span class="sr-only">Bulk CSV Processing Telemetry Summary</span></div>
+                        <small>High ≥ 70% · Medium 40–69.99% · Low &lt; 40%</small>
+                    </div>
+
+                    <div class="bulk-kpi-grid">
+                        <div class="bulk-kpi">
+                            <div class="kpi-label">Total Customers Processed</div>
+                            <div class="kpi-value" style="color: var(--primary);">{{ batch_results.total_customers }}</div>
+                            <div class="kpi-sub">Records processed successfully</div>
+                        </div>
+                        <div class="bulk-kpi high">
+                            <div class="kpi-label">High Risk</div>
+                            <div class="kpi-value" style="color: var(--risk-high);">{{ batch_results.high_risk_count }}</div>
+                            <div class="kpi-sub">{{ batch_results.high_risk_pct }}% of customers</div>
+                        </div>
+                        <div class="bulk-kpi medium">
+                            <div class="kpi-label">Average Churn Probability</div>
+                            <div class="kpi-value">{{ batch_results.avg_churn_probability }}%</div>
+                            <div class="kpi-sub">Mean model probability</div>
+                        </div>
+                        <div class="bulk-kpi high">
+                            <div class="kpi-label">Estimated Revenue At Risk</div>
+                            <div class="kpi-value" style="color: var(--risk-high);">${{ batch_results.estimated_revenue_at_risk }}</div>
+                            <div class="kpi-sub">High-risk monthly charges · estimate</div>
+                        </div>
+                    </div>
+
+                    <div class="risk-distribution">
+                        <div class="risk-dist-head">
+                            <span>Risk Distribution</span>
+                            <span>High: {{ batch_results.high_risk_count }} · Medium: {{ batch_results.medium_risk_count }} · Low: {{ batch_results.low_risk_count }}</span>
+                        </div>
+                        <div class="risk-dist-bar">
+                            <div class="risk-dist-segment risk-dist-segment-high" style="width: {{ batch_results.high_risk_pct }}%;" title="High Risk: {{ batch_results.high_risk_pct }}%"></div>
+                            <div class="risk-dist-segment risk-dist-segment-medium" style="width: {{ batch_results.medium_risk_pct }}%;" title="Medium Risk: {{ batch_results.medium_risk_pct }}%"></div>
+                            <div class="risk-dist-segment risk-dist-segment-low" style="width: {{ batch_results.low_risk_pct }}%;" title="Low Risk: {{ batch_results.low_risk_pct }}%"></div>
+                        </div>
+                        <div class="risk-legend"><span class="high">High Risk</span><span class="medium">Medium Risk</span><span class="low">Low Risk</span></div>
+                    </div>
+
+                    {% if batch_download_id %}
+                    <div class="download-row">
+                        <a href="/download-batch/{{ batch_download_id }}" class="download-btn">↓ Download Enriched CSV <span class="sr-only">Download Enriched Intelligence CSV</span></a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if batch_preview %}
+                <div class="section-card">
+                    <div class="section-title">Enriched Output Preview <span style="color:var(--text-muted);font-size:11px;font-weight:600;">First 5 rows</span></div>
+                    <div class="preview-table-container">
+                        <table class="preview-table">
+                            <thead>
+                                <tr>
+                                    <th>Contract</th>
+                                    <th>MonthlyCharges</th>
+                                    <th>Tenure</th>
+                                    <th>ChurnPrediction</th>
+                                    <th>ChurnProbability</th>
+                                    <th>RiskLevel</th>
+                                    <th>Persona</th>
+                                    <th>TopRiskDriver1</th>
+                                    <th>RecommendedAction</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in batch_preview %}
+                                <tr>
+                                    <td>{{ r.Contract }}</td>
+                                    <td>${{ r.MonthlyCharges }}</td>
+                                    <td>{{ r.tenure }} mo</td>
+                                    <td><strong style="color: {% if r.RiskLevel == 'High Risk' %}var(--risk-high){% elif r.RiskLevel == 'Medium Risk' %}var(--risk-medium){% else %}var(--risk-low){% endif %};">{{ r.ChurnPrediction }}</strong></td>
+                                    <td>{{ r.ChurnProbability }}%</td>
+                                    <td><span class="risk-badge {% if r.RiskLevel == 'High Risk' %}risk-badge-high{% elif r.RiskLevel == 'Medium Risk' %}risk-badge-medium{% else %}risk-badge-low{% endif %}">{{ r.RiskLevel }}</span></td>
+                                    <td><strong>{{ r.Persona }}</strong></td>
+                                    <td>{{ r.TopRiskDriver1 }}</td>
+                                    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;">{{ r.RecommendedAction }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- TAB 3: MODEL ANALYTICS -->
+        <!-- ==================================================== -->
+        <section id="tab-analytics" class="tab-content {% if active_tab == 'analytics' %}active{% endif %}">
+            <div class="section-card">
+                <div class="section-title">Model Performance & Evaluation Benchmark</div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+                    Empirical metrics computed during training on the test dataset (1,409 customer holdout samples).
+                </p>
+
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Model Architecture</th>
+                            <th>Status</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1-Score</th>
+                            <th>ROC-AUC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="highlight-row">
+                            <td>Logistic Regression Pipeline</td>
+                            <td><span class="brand-badge">Primary Production</span></td>
+                            <td>{{ (metrics.logistic_regression.accuracy * 100)|round(2) if metrics.logistic_regression else '80.55' }}%</td>
+                            <td>{{ metrics.logistic_regression.precision if metrics.logistic_regression else '0.6572' }}</td>
+                            <td>{{ metrics.logistic_regression.recall if metrics.logistic_regression else '0.5588' }}</td>
+                            <td>{{ metrics.logistic_regression.f1_score if metrics.logistic_regression else '0.6040' }}</td>
+                            <td>{{ metrics.logistic_regression.roc_auc if metrics.logistic_regression else '0.8419' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Random Forest Classifier</td>
+                            <td><span style="color: var(--text-muted); font-size: 12px;">Benchmark Comparison</span></td>
+                            <td>{{ (metrics.random_forest.accuracy * 100)|round(2) if metrics.random_forest else '77.79' }}%</td>
+                            <td>{{ metrics.random_forest.precision if metrics.random_forest else '0.6034' }}</td>
+                            <td>{{ metrics.random_forest.recall if metrics.random_forest else '0.4759' }}</td>
+                            <td>{{ metrics.random_forest.f1_score if metrics.random_forest else '0.5321' }}</td>
+                            <td>{{ metrics.random_forest.roc_auc if metrics.random_forest else '0.8162' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 24px; padding: 16px; background: var(--surface-bg); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <h4 style="margin-bottom: 8px; color: var(--primary);">Model Rationale for Technical Defense</h4>
+                    <p style="font-size: 14px; color: var(--text-secondary);">
+                        <strong>Why Logistic Regression?</strong> Logistic Regression outperformed Random Forest across all key evaluation metrics (Accuracy 80.55% vs 77.79%, ROC-AUC 0.8419 vs 0.8162). Additionally, Logistic Regression provides exact, mathematically transparent log-odds feature coefficients ($\text{coef}_i$), enabling exact customer-level churn driver calculations.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- TAB 4: ABOUT PROJECT -->
+        <!-- ==================================================== -->
+        <section id="tab-about" class="tab-content {% if active_tab == 'about' %}active{% endif %}">
+            <div class="section-card">
+                <div class="section-title">Technical Project Architecture</div>
+                <p style="color: var(--text-secondary); font-size: 14px;">
+                    End-to-end data pipeline flow from raw user input to business retention strategy.
+                </p>
+
+                <!-- Architecture Flowchart -->
+                <div class="flowchart-container">
+                    <div class="flow-node">Customer Inputs / CSV</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">ColumnTransformer</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Logistic Regression</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Probability & Risk Tier</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Driver Engine</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Persona Rules</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-node">Retention Actions</div>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-item">
+                        <h4 style="color: var(--text-primary); margin-bottom: 6px;">1. Bulk Intelligence Hub</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary);">
+                            Allows users to upload multiple telecom customer records in a single CSV, run vectorized inference through the trained ML pipeline, assign customer personas, and export an enriched intelligence CSV for executive retention analysis.
+                        </p>
+                    </div>
+
+                    <div class="about-item">
+                        <h4 style="color: var(--text-primary); margin-bottom: 6px;">2. Scikit-learn Pipeline Architecture</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary);">
+                            Encapsulates numeric standard scaling, categorical One-Hot Encoding, and imputation inside a single Pipeline object to guarantee zero data leakage during training, single inference, and batch CSV processing.
+                        </p>
+                    </div>
+
+                    <div class="about-item">
+                        <h4 style="color: var(--text-primary); margin-bottom: 6px;">3. Non-Causal Model Signals</h4>
+                        <p style="font-size: 13px; color: var(--text-secondary);">
+                            Churn drivers are calculated directly from normalized feature contributions ($\text{coef}_i \times x_{\text{trans}, i}$). They indicate statistical risk association within the model rather than proven causal relationships.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- External JavaScript Module -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
